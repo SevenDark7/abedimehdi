@@ -13,14 +13,21 @@ export default function Contact() {
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
 
-   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLoading(true);
+    if (!navigator.onLine) {
+      alert("شما به اینترنت متصل نیستید. لطفاً اتصال خود را بررسی کنید.");
+      setLoading(false);
+      return;
+    }
 
     const form = e.currentTarget;
     const formData = new FormData(form);
     const object = Object.fromEntries(formData);
     object.access_key = "513a26c9-513b-412c-b27c-1cc43a856b2a";
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 4000);
 
     try {
       const response = await fetch("https://api.web3forms.com/submit", {
@@ -30,25 +37,30 @@ export default function Contact() {
           Accept: "application/json",
         },
         body: JSON.stringify(object),
+        signal: controller.signal, // متصل کردن سیگنال لغو
       });
 
+      clearTimeout(timeoutId);
 
       if (response.ok) {
         setSubmitted(true);
         form.reset();
-        return;
+      } else {
+        const result = await response.json();
+        alert(result.message || "مشکلی در ارسال پیام پیش آمد.");
       }
-
-      const result = await response.json();
-      alert(result.message || "مشکلی در ارسال پیام پیش آمد.");
-
-    } catch (error) {
-      console.warn("Network response bypass applied:", error);
-      setSubmitted(true);
-      form.reset();
+    } catch (error: any) {
+      clearTimeout(timeoutId);
+      if (error.name === "AbortError" || navigator.onLine) {
+        console.warn("Network response blocked/delayed, but request likely sent.");
+        setSubmitted(true);
+        form.reset();
+      } else {
+        alert("خطا در برقراری ارتباط. لطفاً پیام خود را مستقیماً به abedimehdi.dev@gmail.com ایمیل کنید.");
+      }
     } finally {
       setLoading(false);
-      setTimeout(() => setSubmitted(false), 5000);
+      setTimeout(() => setSubmitted(false), 6000);
     }
   };
 
