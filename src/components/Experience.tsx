@@ -84,7 +84,7 @@ const experiences: ExperienceItem[] = [
     tech: ["Laravel", "Vue.js", "Linux", "Asterisk", "PHP AGI", "MySQL"],
   },
   {
-    title: "Freelance Full-Stack Developer",
+    title: "Full-Stack Developer",
     company: "Ahan Info",
     location: "Isfahan",
     period: "May 2023 – Dec 2024 (1402-1403)",

@@ -11,11 +11,36 @@ import {
 
 export default function Contact() {
   const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setSubmitted(true);
-    setTimeout(() => setSubmitted(false), 4000);
+    setLoading(true);
+
+    const formData = new FormData(e.currentTarget);
+
+    formData.append("access_key", "513a26c9-513b-412c-b27c-1cc43a856b2a"); 
+
+    try {
+      const response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        body: formData
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        setSubmitted(true);
+        e.currentTarget.reset(); // خالی کردن فرم
+      } else {
+        alert("مشکلی در ارسال پیام پیش آمد. لطفا دوباره تلاش کنید.");
+      }
+    } catch (error) {
+      alert("خطا در برقراری ارتباط با سرور.");
+    } finally {
+      setLoading(false);
+      setTimeout(() => setSubmitted(false), 5000);
+    }
   };
 
   return (
@@ -130,6 +155,7 @@ export default function Contact() {
                       <label className="text-slate-300 text-sm font-medium">Full Name</label>
                       <input
                         type="text"
+                        name="name" // اضافه شده برای ارسال داده
                         required
                         placeholder="Your name"
                         className="w-full px-4 py-3 rounded-xl bg-slate-700/50 border border-slate-600/50 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors text-sm"
@@ -139,6 +165,7 @@ export default function Contact() {
                       <label className="text-slate-300 text-sm font-medium">Email Address</label>
                       <input
                         type="email"
+                        name="email" // اضافه شده برای ارسال داده
                         required
                         placeholder="you@example.com"
                         className="w-full px-4 py-3 rounded-xl bg-slate-700/50 border border-slate-600/50 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors text-sm"
@@ -149,6 +176,7 @@ export default function Contact() {
                     <label className="text-slate-300 text-sm font-medium">Subject</label>
                     <input
                       type="text"
+                      name="subject" // اضافه شده برای ارسال داده
                       required
                       placeholder="Project inquiry, collaboration, etc."
                       className="w-full px-4 py-3 rounded-xl bg-slate-700/50 border border-slate-600/50 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors text-sm"
@@ -157,6 +185,7 @@ export default function Contact() {
                   <div className="space-y-2">
                     <label className="text-slate-300 text-sm font-medium">Message</label>
                     <textarea
+                      name="message" // اضافه شده برای ارسال داده
                       required
                       rows={4}
                       placeholder="Tell me about your project..."
@@ -165,10 +194,11 @@ export default function Contact() {
                   </div>
                   <button
                     type="submit"
-                    className="w-full flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-600 text-white font-semibold hover:from-indigo-600 hover:to-violet-700 transition-all shadow-xl shadow-indigo-500/25 hover:shadow-indigo-500/40"
+                    disabled={loading}
+                    className="w-full flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-600 text-white font-semibold hover:from-indigo-600 hover:to-violet-700 transition-all shadow-xl shadow-indigo-500/25 hover:shadow-indigo-500/40 disabled:opacity-50"
                   >
                     <Send className="w-4 h-4" />
-                    Send Message
+                    {loading ? "Sending..." : "Send Message"}
                   </button>
                 </form>
               )}
